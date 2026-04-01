@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Writer's Desk"/>
+<title>The Writer's Desk</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f8f8f6;--surface:#fff;--surface2:#f2f2f0;--surface3:#e8e8e6;
+  --text:#000;--text2:#333;--text3:#666;--text4:#999;
+  --border:#00000010;--border2:#00000018;--border3:#00000030;
+  --gold:#b07830;--purple:#7050a8;--blue:#3878b0;--green:#388a68;--red:#b04040;
+  --radius:6px;--sheet-radius:18px;
+}
+body.dark{
+  --bg:#0a0a0a;--surface:#111;--surface2:#1a1a1a;--surface3:#222;
+  --text:#f0f0f0;--text2:#aaa;--text3:#666;--text4:#444;
+  --border:#ffffff0e;--border2:#ffffff1a;--border3:#ffffff2a;
+  --gold:#c8a96e;--purple:#9e7fbf;--blue:#6e9ec8;--green:#7fbf9e;--red:#c86e6e;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;-webkit-tap-highlight-color:transparent;overflow-x:hidden}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-thumb{background:var(--text4);border-radius:2px}
+input,textarea,button,select{font-family:'Lora',Georgia,serif;-webkit-appearance:none}
+textarea::placeholder,input::placeholder{color:var(--text4)!important}
+img{display:block;max-width:100%}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideRight{from{opacity:0;transform:translateX(100%)}to{opacity:1;transform:translateX(0)}}
+@keyframes pulse{0%,100%{opacity:.2}50%{opacity:.9}}
+
+/* ── LAYOUT ── */
+#app{min-height:100vh;background:var(--bg);padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px}
+
+/* ── FIXED BUTTONS ── */
+.theme-btn{position:fixed;top:calc(14px + env(safe-area-inset-top));right:16px;z-index:30;background:var(--surface);border:1px solid var(--border2);color:var(--text2);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:all .2s;box-shadow:0 2px 8px rgba(0,0,0,.1)}
+.theme-btn:active{transform:scale(.9)}
+.fab{position:fixed;bottom:calc(28px + env(safe-area-inset-bottom));right:22px;width:56px;height:56px;border-radius:50%;border:none;cursor:pointer;font-size:24px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px rgba(0,0,0,.3);transition:all .2s;z-index:20}
+.fab:active{transform:scale(.92)}
+
+/* ── HEADER ── */
+.hdr{padding:52px 0 24px;text-align:center;animation:fadeUp .5s ease}
+.hdr-eye{font-family:'Cormorant Garamond',serif;font-size:10px;color:var(--text4);letter-spacing:6px;text-transform:uppercase;margin-bottom:14px}
+.hdr-h1{font-family:'Cormorant Garamond',serif;font-size:clamp(34px,7vw,58px);font-weight:400;font-style:italic;color:var(--text);line-height:1.05;letter-spacing:-1px}
+.hdr-div{display:flex;align-items:center;gap:12px;margin:16px auto;width:fit-content}
+.hdr-line{width:30px;height:1px;background:var(--text4)}
+.hdr-orn{color:var(--text4);font-size:10px}
+.hdr-meta{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.stat-pill{display:inline-flex;align-items:center;padding:4px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--border);font-size:11px;color:var(--text3)}
+
+/* ── NAV ── */
+.nav-wrap{padding:16px 0 0;position:sticky;top:0;z-index:10;background:linear-gradient(to bottom,var(--bg) 80%,transparent)}
+.nav{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;padding-bottom:14px}
+.nav-btn{border:1px solid var(--border);color:var(--text3);padding:8px 16px;cursor:pointer;font-size:12px;letter-spacing:1px;transition:all .2s;border-radius:var(--radius);display:inline-flex;align-items:center;gap:6px;background:transparent}
+.nav-btn:active{transform:scale(.97)}
+.nbadge{border-radius:10px;padding:0 7px;font-size:10px;line-height:18px}
+
+/* ── TOOLBAR ── */
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
+.sec-ttl{font-family:'Cormorant Garamond',serif;font-size:30px;font-style:italic;line-height:1}
+.wc-lbl{font-size:12px;color:var(--text4)}
+.toolbar-r{display:flex;gap:8px;align-items:center}
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-ico{position:absolute;left:10px;color:var(--text4);font-size:13px;pointer-events:none}
+.search-inp{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:13px;padding:7px 10px 7px 28px;outline:none;border-radius:var(--radius);width:140px;transition:all .2s}
+.search-inp:focus{border-color:var(--border3);width:170px}
+
+/* ── TAGS ── */
+.tags-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tag-pill{padding:3px 10px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--border2);transition:all .15s;background:transparent;color:var(--text3)}
+.tag-pill.active,.tag-pill:hover{color:#fff}
+
+/* ── GOAL BAR ── */
+.goal-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;margin-bottom:16px;display:flex;align-items:center;gap:12px}
+.goal-label{font-size:12px;color:var(--text3);white-space:nowrap}
+.goal-track{flex:1;height:6px;background:var(--surface3);border-radius:3px;overflow:hidden}
+.goal-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.goal-pct{font-size:12px;color:var(--text3);min-width:32px;text-align:right}
+.goal-edit{background:none;border:none;color:var(--text4);font-size:12px;cursor:pointer;padding:2px 6px;border-radius:4px;transition:all .15s}
+.goal-edit:hover{background:var(--surface2);color:var(--text2)}
+
+/* ── GRID ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;padding-bottom:20px}
+.empty{text-align:center;padding:70px 20px;grid-column:1/-1;animation:fadeUp .5s ease}
+.empty-ico{font-family:'Cormorant Garamond',serif;font-size:60px;color:var(--text4);margin-bottom:14px;opacity:.3}
+.empty-ttl{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--text3);font-style:italic;margin-bottom:8px}
+.empty-sub{color:var(--text4);font-size:12px;letter-spacing:1px;line-height:1.8}
+.empty-btn{margin-top:20px;display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:var(--radius);border:none;cursor:pointer;font-size:13px;letter-spacing:1px;font-family:'Lora',serif}
+
+/* ── CARD ── */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:all .22s;position:relative;animation:fadeUp .3s ease both}
+.card:hover{background:var(--surface2);transform:translateY(-2px)}
+.card:active{transform:scale(.99)}
+.card-bar{position:absolute;left:0;top:0;bottom:0;width:3px}
+.card-cover{width:44px;height:44px;overflow:hidden;position:relative;border-radius:var(--radius);flex-shrink:0}
+.card-cover img{width:100%;height:100%;object-fit:cover;transition:transform .3s}
+.card:hover .card-cover img{transform:scale(1.04)}
+.card-fade{display:none}
+.card-more{position:absolute;bottom:2px;right:2px;background:rgba(0,0,0,.7);color:#fff;font-size:8px;padding:1px 4px;border-radius:6px}
+.card-body{padding:10px 12px 8px}
+.card-body.cv{padding:10px 12px 8px;display:flex;gap:12px;align-items:flex-start}
+.card-body.qt{padding:10px 12px 8px}
+.card-ttl{font-family:'Cormorant Garamond',serif;font-size:15px;font-style:italic;color:var(--text);margin-bottom:5px;font-weight:600;line-height:1.2}
+.card-exc{color:var(--text2);font-size:12px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card-qtxt{font-family:'Cormorant Garamond',serif;font-size:16px;font-style:italic;color:var(--text2);line-height:1.7}
+.card-qauth{color:var(--text3);font-size:12px;clear:both;margin-top:6px}
+.card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.card-tag{font-size:10px;padding:1px 7px;border-radius:10px;color:#fff}
+.card-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;padding-top:6px;border-top:1px solid var(--border)}
+.card-date{color:var(--text4);font-size:11px}
+.card-acts{display:flex;gap:4px}
+.card-btn{background:none;border:none;color:var(--text4);cursor:pointer;font-size:11px;padding:3px 8px;transition:all .15s;border-radius:4px;font-family:'Lora',serif}
+.card-btn:hover{background:var(--surface3);color:var(--text2)}
+
+/* ── OVERLAY ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center;z-index:50;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);animation:fadeIn .15s ease}
+
+/* ── SHEET ── */
+.sheet{background:var(--surface);border-radius:var(--sheet-radius) var(--sheet-radius) 0 0;width:100%;max-width:740px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp .2s ease}
+.sheet-handle{width:36px;height:4px;background:var(--border3);border-radius:2px;margin:10px auto 0;flex-shrink:0}
+.sheet-head{padding:12px 18px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sheet-lbl{font-family:'Cormorant Garamond',serif;font-size:12px;letter-spacing:3px;text-transform:uppercase}
+.sheet-close{background:var(--surface2);border:none;color:var(--text2);font-size:15px;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.sheet-close:hover{background:var(--surface3)}
+.sheet-tabs{display:flex;padding:0 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sheet-tab{background:none;border:none;border-bottom:2px solid transparent;padding:9px 16px;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;display:flex;align-items:center;gap:5px;transition:all .2s;font-family:'Lora',serif;margin-bottom:-1px}
+.tab-cnt{border-radius:8px;padding:0 6px;font-size:10px;line-height:18px}
+.sheet-body{padding:18px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:14px;-webkit-overflow-scrolling:touch}
+.sheet-foot{padding:10px 18px;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0;background:var(--surface)}
+
+/* ── FORM FIELDS ── */
+.f-title{background:transparent;border:none;border-bottom:1px solid var(--border2);color:var(--text);font-family:'Cormorant Garamond',serif;font-size:22px;font-style:italic;padding:6px 0;outline:none;width:100%;transition:border-color .2s}
+.f-title:focus{border-bottom-color:var(--border3)}
+.f-content{background:transparent;border:none;color:var(--text);padding:0;outline:none;resize:none;width:100%;overflow:hidden;min-height:160px}
+.f-author{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text3);font-size:14px;font-style:italic;padding:5px 0;outline:none;width:100%}
+.f-tags{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text);font-size:13px;padding:5px 0;outline:none;width:100%}
+.f-tags:focus{border-bottom-color:var(--border2)}
+.wc-bar{display:flex;justify-content:space-between;align-items:center;margin-top:-6px}
+.wc-live{font-size:11px;color:var(--text4)}
+.wc-goal-status{font-size:11px}
+
+/* ── RICH TEXT TOOLBAR ── */
+.rt-bar{display:flex;gap:4px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid var(--border);flex-shrink:0}
+.rt-btn{background:none;border:1px solid var(--border);color:var(--text2);padding:4px 8px;border-radius:4px;cursor:pointer;font-size:12px;transition:all .15s;min-width:28px;text-align:center;line-height:1.4}
+.rt-btn:hover{background:var(--surface2);border-color:var(--border2)}
+.rt-btn.active{background:var(--surface3);border-color:var(--border3)}
+.rt-sep{width:1px;background:var(--border2);margin:0 2px;align-self:stretch}
+
+/* ── IMAGE UPLOADER ── */
+.drop-zone{border:1px dashed var(--border2);border-radius:var(--radius);padding:20px;text-align:center;cursor:pointer;transition:all .2s}
+.drop-zone:hover,.drop-zone.over{background:var(--surface2)}
+.drop-ico{font-size:24px;margin-bottom:6px}
+.drop-lbl{font-size:12px;color:var(--text3)}
+.drop-sub{font-size:11px;color:var(--text4);margin-top:3px}
+.img-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;margin-top:10px}
+.img-grid-big{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:12px}
+.img-th{display:flex;flex-direction:column;gap:4px}
+.img-wr{position:relative;padding-bottom:75%;border-radius:var(--radius);overflow:hidden;background:var(--surface2)}
+.img-wr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.img-badge{position:absolute;bottom:4px;left:4px;color:#000;font-size:9px;padding:1px 5px;border-radius:3px;letter-spacing:1px;font-weight:600}
+.img-rm{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.75);border:none;color:#ff8888;width:20px;height:20px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center}
+.img-cap{background:transparent;border:none;border-bottom:1px solid var(--border);color:var(--text3);font-size:11px;font-style:italic;padding:2px 0;outline:none;width:100%}
+
+/* ── CHAPTERS ── */
+.chapters-list{display:flex;flex-direction:column;gap:8px}
+.chapter-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 14px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .2s}
+.chapter-item:hover{background:var(--surface3);border-color:var(--border2)}
+.chapter-num{font-size:11px;color:var(--text4);min-width:20px}
+.chapter-ttl{flex:1;font-size:14px;color:var(--text);font-family:'Cormorant Garamond',serif;font-style:italic}
+.chapter-wc{font-size:11px;color:var(--text4)}
+.chapter-acts{display:flex;gap:4px}
+.chapter-btn{background:none;border:none;color:var(--text4);cursor:pointer;font-size:11px;padding:2px 6px;border-radius:4px;transition:all .15s}
+.chapter-btn:hover{background:var(--surface);color:var(--text2)}
+.add-chapter-btn{background:transparent;border:1px dashed var(--border2);border-radius:var(--radius);padding:10px;text-align:center;cursor:pointer;color:var(--text4);font-size:12px;letter-spacing:1px;transition:all .2s;width:100%}
+.add-chapter-btn:hover{background:var(--surface2);color:var(--text3)}
+
+/* ── FULL-SCREEN WRITER ── */
+.writer-overlay{display:flex;flex-direction:column;min-height:100vh;background:var(--bg);animation:fadeIn .2s ease}
+.writer-head{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:5;flex-shrink:0}
+.writer-back{background:var(--surface2);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-size:13px;padding:7px 14px;border-radius:var(--radius);transition:all .15s;font-weight:600;letter-spacing:.3px;font-family:'Lora',serif}
+.writer-back:hover{background:var(--surface3)}
+.writer-chapter-lbl{font-size:12px;color:var(--text4);flex:1;letter-spacing:.5px;text-align:center}
+.writer-wc{font-size:12px;color:var(--text4);min-width:64px;text-align:right}
+.writer-rt-bar{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:49px;z-index:4;flex-shrink:0}
+.writer-body{padding:36px 20px 120px}
+.writer-inner{max-width:680px;margin:0 auto}
+.writer-title{font-family:'Cormorant Garamond',serif;font-size:clamp(26px,5vw,40px);font-style:italic;color:var(--text);border:none;background:transparent;outline:none;width:100%;margin-bottom:24px;font-weight:600;line-height:1.2;display:block}
+.writer-title::placeholder{color:var(--text4)}
+.writer-editor{min-height:70vh;outline:none;font-size:17px;line-height:2;color:var(--text);caret-color:var(--text);font-family:'Lora',Georgia,serif}
+.writer-editor:empty::before{content:attr(data-placeholder);color:var(--text4);pointer-events:none;font-style:italic}
+.writer-editor p{margin-bottom:12px}
+.writer-editor h1{font-family:'Cormorant Garamond',serif;font-size:30px;font-weight:600;margin:28px 0 12px;line-height:1.2;color:var(--text)}
+.writer-editor h2{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin:22px 0 10px;line-height:1.2;color:var(--text)}
+.writer-editor h3{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;margin:18px 0 8px;color:var(--text)}
+.writer-editor blockquote{border-left:3px solid var(--border3);padding-left:18px;margin:18px 0;font-style:italic;color:var(--text3)}
+.writer-editor hr{border:none;border-top:1px solid var(--border2);margin:28px 0}
+.writer-editor ul,.writer-editor ol{padding-left:24px;margin-bottom:12px}
+.writer-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-top:1px solid var(--border);background:var(--surface);position:sticky;bottom:0;z-index:5}
+.writer-goal-bar{flex:1;max-width:180px;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden;margin:0 14px}
+.writer-goal-fill{height:100%;border-radius:2px;transition:width .4s ease}
+.writer-save-btn{border:none;padding:9px 24px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-family:'Lora',serif;font-weight:600;letter-spacing:.5px;transition:opacity .2s}
+.writer-save-btn:hover{opacity:.8}
+
+/* ── READ VIEW ── */
+.r-sheet{background:var(--surface);border-radius:var(--sheet-radius) var(--sheet-radius) 0 0;width:100%;max-width:740px;max-height:94vh;display:flex;flex-direction:column;overflow:hidden;animation:slideUp .2s ease}
+.r-head{padding:12px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
+.r-lbl{font-family:'Cormorant Garamond',serif;font-size:11px;letter-spacing:3px;text-transform:uppercase}
+.r-acts{display:flex;gap:8px;align-items:center}
+.r-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text2);cursor:pointer;font-size:12px;padding:5px 14px;border-radius:var(--radius);transition:all .2s;font-family:'Lora',serif}
+.r-btn:hover{background:var(--surface3)}
+.r-close{background:var(--surface2);border:none;color:var(--text2);font-size:15px;cursor:pointer;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.r-close:hover{background:var(--surface3)}
+.r-body{padding:28px 24px 20px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.r-title{font-family:'Cormorant Garamond',serif;font-size:28px;font-style:italic;font-weight:600;color:var(--text);margin-bottom:18px;line-height:1.2}
+.r-hero{margin-bottom:20px;border-radius:var(--radius);overflow:hidden}
+.r-hero img{width:100%;max-height:260px;object-fit:cover}
+.r-caption{color:var(--text4);font-size:11px;font-style:italic;margin-top:5px;text-align:center}
+.r-text{line-height:2;color:var(--text2);font-size:15px}
+.r-text h1{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;margin:20px 0 10px;color:var(--text)}
+.r-text h2{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:600;margin:16px 0 8px;color:var(--text)}
+.r-text h3{font-family:'Cormorant Garamond',serif;font-size:17px;font-weight:600;margin:12px 0 6px;color:var(--text)}
+.r-text blockquote{border-left:3px solid var(--border3);padding-left:14px;margin:14px 0;font-style:italic;color:var(--text3)}
+.r-author{color:var(--text3);font-size:14px;font-style:italic;margin-top:14px}
+.r-imgrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px}
+.r-imgrow img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius)}
+.r-foot{padding:10px 18px;border-top:1px solid var(--border);flex-shrink:0;display:flex;justify-content:space-between;align-items:center}
+.r-meta{color:var(--text4);font-size:11px}
+
+/* ── BOTTOM NAV (mobile) ── */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);padding:6px 0 calc(6px + env(safe-area-inset-bottom));z-index:15;justify-content:space-around}
+.bnav-btn{background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;border-radius:var(--radius);transition:all .2s}
+.bnav-ico{font-size:17px;line-height:1}
+.bnav-lbl{font-size:10px;letter-spacing:.5px}
+
+/* ── TOAST ── */
+.toast-wrap{position:fixed;bottom:calc(90px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:200;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px}
+.toast{padding:8px 16px;border-radius:20px;font-size:12px;letter-spacing:.5px;animation:slideUp .2s ease;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+
+/* ── GOAL MODAL ── */
+.goal-modal{background:var(--surface);border-radius:var(--sheet-radius) var(--sheet-radius) 0 0;width:100%;max-width:400px;padding:24px 22px;animation:slideUp .2s ease}
+.goal-modal h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--text);margin-bottom:16px}
+.goal-inp{background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:16px;padding:10px 14px;outline:none;border-radius:var(--radius);width:100%;margin-bottom:14px}
+.goal-inp:focus{border-color:var(--border3)}
+.goal-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.goal-preset{background:var(--surface2);border:1px solid var(--border2);color:var(--text3);padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;transition:all .15px}
+.goal-preset:hover{background:var(--surface3);color:var(--text2)}
+
+@media(max-width:600px){
+  .nav-wrap{display:none}
+  .bottom-nav{display:flex}
+  #app{padding-bottom:calc(65px + env(safe-area-inset-bottom))}
+  .toolbar{flex-direction:column;align-items:flex-start;gap:8px}
+  .toolbar-r{width:100%;justify-content:space-between}
+  .search-inp,.search-inp:focus{width:auto;flex:1}
+  .fab{bottom:calc(74px + env(safe-area-inset-bottom))}
+  .grid{grid-template-columns:1fr}
+  .r-body,.sheet-body{padding:14px}
+  .r-title{font-size:24px}
+  .writer-body{padding:20px 16px 80px}
+}
+@media(min-width:601px){.fab{display:none}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast-wrap" id="toast-wrap"></div>
+<div id="writer-root"></div>
+<div id="modal-root"></div>
+
+<!-- Hidden persistent file input — lives outside modal so it survives re-renders -->
+<input type="file" id="global-file-input" accept="image/*" multiple style="display:none"/>
+
+<script>
+'use strict';
+const SECTIONS=['Stories','Quotes','Articles','Notes'];
+const ICONS={Stories:'✦',Quotes:'❝',Articles:'◈',Notes:'✐'};
+const COLORS={Stories:'#b07830',Quotes:'#7050a8',Articles:'#3878b0',Notes:'#388a68'};
+const HINTS={Stories:'Every great story begins with a single word.',Quotes:'Capture the words that move you.',Articles:'Share your thoughts with the world.',Notes:'Jot down anything on your mind.'};
+const TAGS_PRESET=['Fiction','Journal','Sermon','Poetry','Personal','Research','Draft','Ideas'];
+const KEY='writers-desk-v4';
+
+const genId=()=>Math.random().toString(36).substr(2,9);
+const fmtDate=iso=>new Date(iso).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+const wc=s=>(s||'').replace(/<[^>]+>/g,' ').split(/\s+/).filter(Boolean).length;
+const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const readTime=s=>Math.max(1,Math.ceil(wc(s)/200));
+
+/* ── STORAGE ── */
+function loadData(){try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}
+  return{Stories:[],Quotes:[],Articles:[],Notes:[],goal:{daily:500,tags:[]}};}
+let _st=null;
+const S={data:loadData(),section:'Stories',search:'',filterTag:'',modal:null,reading:null,saving:false,writer:null};
+
+function scheduleSave(){
+  clearTimeout(_st);
+  _st=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S.data));}catch(e){showToast('Storage full','error');}},700);
+}
+
+function getItem(id){for(const s of SECTIONS){const it=S.data[s].find(i=>i.id===id);if(it)return it;}return null;}
+
+/* ── GLOBAL FILE INPUT (fix: survives modal re-renders) ── */
+(function initFileInput(){
+  const fi=document.getElementById('global-file-input');
+  fi.addEventListener('change',function(){
+    if(this._writerMode&&S.writer){
+      addImagesToWriter(this.files);
+    } else {
+      addImages(this.files);
+    }
+    this.value='';
+    this._writerMode=false;
+  });
+})();
+
+function triggerFileInput(){
+  const fi=document.getElementById('global-file-input');
+  fi._writerMode=false;
+  fi.click();
+}
+
+function writerAddImage(){
+  const fi=document.getElementById('global-file-input');
+  fi._writerMode=true;
+  fi.click();
+}
+
+function addImagesToWriter(files){
+  if(!S.writer||!S.writer.item)return;
+  if(!S.writer.item.images)S.writer.item.images=[];
+  const promises=Array.from(files).filter(f=>f.type.startsWith('image/')).map(f=>new Promise(resolve=>{
+    const r=new FileReader();
+    r.onload=e=>{S.writer.item.images.push({id:genId(),src:e.target.result,name:f.name,caption:''});resolve();};
+    r.readAsDataURL(f);
+  }));
+  Promise.all(promises).then(()=>{
+    // Refresh only the image strip in the writer, not the whole writer
+    const col=COLORS[S.section];
+    const imgs=S.writer.item.images||[];
+    const strip=document.getElementById('writer-img-strip');
+    const stripHTML=`
+      <div id="writer-img-strip" style="margin-bottom:28px">
+        <div style="font-size:11px;color:var(--text4);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase">Images (${imgs.length})</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+          ${imgs.map((img,i)=>`
+            <div style="position:relative;border-radius:var(--radius);overflow:hidden;background:var(--surface2)">
+              <img src="${esc(img.src)}" style="width:100%;height:200px;object-fit:cover;display:block" loading="lazy" alt=""/>
+              ${i===0?`<div style="position:absolute;bottom:6px;left:6px;background:${col}ee;color:#fff;font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:1px;font-weight:600">COVER</div>`:''}
+              ${img.caption?`<div style="padding:6px 10px;font-size:12px;font-style:italic;color:var(--text3)">${esc(img.caption)}</div>`:''}
+            </div>`).join('')}
+        </div>
+        <button onclick="writerAddImage()" style="margin-top:10px;background:none;border:1px dashed var(--border2);color:var(--text4);font-size:12px;padding:7px 16px;border-radius:var(--radius);cursor:pointer;width:100%;letter-spacing:.5px">⊕ Add image</button>
+      </div>`;
+    if(strip){
+      const tmp=document.createElement('div');tmp.innerHTML=stripHTML;
+      strip.replaceWith(tmp.firstElementChild);
+    } else {
+      // No strip yet — insert before editor
+      const ed=document.getElementById('w-editor');
+      if(ed){const tmp=document.createElement('div');tmp.innerHTML=stripHTML;ed.parentNode.insertBefore(tmp.firstElementChild,ed);}
+    }
+    showToast(`${imgs.length} image${imgs.length>1?'s':''}added`);
+  });
+}
+
+/* ── TOAST ── */
+function showToast(msg,type='success'){
+  const wrap=document.getElementById('toast-wrap');if(!wrap)return;
+  const t=document.createElement('div');t.className='toast';
+  const col=type==='error'?'var(--red)':'var(--green)';
+  t.style.cssText=`background:var(--surface);border:1px solid ${col}55;color:${col}`;
+  t.textContent=(type==='error'?'✕ ':'✓ ')+msg;
+  wrap.appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transition='opacity .3s';},2000);
+  setTimeout(()=>t.remove(),2400);
+}
+
+/* ── RICH TEXT HELPERS ── */
+function execCmd(cmd,val=null){document.execCommand(cmd,false,val);}
+function insertHR(){execCmd('insertHTML','<hr/><p><br></p>');}
+function insertBlockquote(){
+  const sel=window.getSelection();
+  if(sel&&sel.rangeCount>0){
+    const range=sel.getRangeAt(0);
+    const bq=document.createElement('blockquote');
+    bq.appendChild(range.extractContents());
+    range.insertNode(bq);
+    range.setStartAfter(bq);sel.removeAllRanges();sel.addRange(range);
+  }
+}
+
+/* ── AUTO-RESIZE TEXTAREA ── */
+function autoResize(el){if(!el)return;el.style.height='auto';el.style.height=Math.max(160,el.scrollHeight)+'px';}
+
+/* ── GOAL HELPERS ── */
+function todayWords(){
+  const today=new Date().toDateString();
+  return SECTIONS.flatMap(s=>S.data[s]||[])
+    .filter(i=>new Date(i.updatedAt||i.date).toDateString()===today)
+    .reduce((a,i)=>a+wc(i.content||''),0);
+}
+function goalPct(){return Math.min(100,Math.round(todayWords()/(S.data.goal?.daily||500)*100));}
+
+/* ── FULL-SCREEN WRITER ── */
+function openWriter(item,chapterIdx=null){
+  document.getElementById('modal-root').innerHTML='';
+  S.writer={item,chapterIdx};
+  const col=COLORS[S.section];
+  const isChapter=chapterIdx!==null&&item.chapters&&item.chapters[chapterIdx]!==undefined;
+  const chTitle=isChapter?item.chapters[chapterIdx].title:'';
+  const chContent=isChapter?item.chapters[chapterIdx].content:(item.content||'');
+  const chLabel=isChapter?`Chapter ${chapterIdx+1}: ${esc(chTitle)}`:`${S.section.slice(0,-1)}`;
+  const wcCount=wc(chContent);
+  const goal=S.data.goal?.daily||500;
+  const pct=Math.min(100,Math.round(wcCount/goal*100));
+  const isQ=S.section==='Quotes';
+  const imgs=item.images||[];
+
+  // Build inline image strip for writer
+  const imgStrip=imgs.length&&!isChapter?`
+    <div id="writer-img-strip" style="margin-bottom:28px">
+      <div style="font-size:11px;color:var(--text4);letter-spacing:2px;margin-bottom:10px;text-transform:uppercase">Images (${imgs.length})</div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px">
+        ${imgs.map((img,i)=>`
+          <div style="position:relative;border-radius:var(--radius);overflow:hidden;background:var(--surface2)">
+            <img src="${esc(img.src)}" style="width:100%;height:200px;object-fit:cover;display:block" loading="lazy" alt=""/>
+            ${i===0?`<div style="position:absolute;bottom:6px;left:6px;background:${col}ee;color:#fff;font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:1px;font-weight:600">COVER</div>`:''}
+            ${img.caption?`<div style="padding:6px 10px;font-size:12px;font-style:italic;color:var(--text3)">${esc(img.caption)}</div>`:''}
+          </div>`).join('')}
+      </div>
+      <button onclick="writerAddImage()" style="margin-top:10px;background:none;border:1px dashed var(--border2);color:var(--text4);font-size:12px;padding:7px 16px;border-radius:var(--radius);cursor:pointer;width:100%;letter-spacing:.5px">⊕ Add image</button>
+    </div>`:'<button onclick="writerAddImage()" style="margin-bottom:20px;background:none;border:1px dashed var(--border2);color:var(--text4);font-size:12px;padding:7px 16px;border-radius:var(--radius);cursor:pointer;letter-spacing:.5px">⊕ Add image</button>';
+
+  document.getElementById('app').style.display='none';
+  document.getElementById('writer-root').innerHTML=`
+    <div class="writer-overlay">
+      <div class="writer-head">
+        <button class="writer-back" onclick="closeWriter()">← Back</button>
+        <span class="writer-chapter-lbl">${chLabel}</span>
+        <span class="writer-wc" id="w-wc">${wcCount} words</span>
+      </div>
+      <div class="writer-rt-bar">
+        <button class="rt-btn" title="Bold" onclick="execCmd('bold')"><b>B</b></button>
+        <button class="rt-btn" title="Italic" onclick="execCmd('italic')"><i>I</i></button>
+        <button class="rt-btn" title="Underline" onclick="execCmd('underline')"><u>U</u></button>
+        <span class="rt-sep"></span>
+        <button class="rt-btn" onclick="execCmd('formatBlock','h1')">H1</button>
+        <button class="rt-btn" onclick="execCmd('formatBlock','h2')">H2</button>
+        <button class="rt-btn" onclick="execCmd('formatBlock','h3')">H3</button>
+        <button class="rt-btn" onclick="execCmd('formatBlock','p')">¶</button>
+        <span class="rt-sep"></span>
+        <button class="rt-btn" onclick="insertBlockquote()">❝</button>
+        <button class="rt-btn" onclick="insertHR()">—</button>
+        <button class="rt-btn" onclick="execCmd('insertUnorderedList')">•</button>
+        <button class="rt-btn" onclick="execCmd('insertOrderedList')">1.</button>
+      </div>
+      <div class="writer-body">
+        <div class="writer-inner">
+          ${!isChapter?`<input class="writer-title" id="w-title" value="${esc(item.title||'')}" placeholder="${isQ?'Source / Author…':'Title…'}" oninput="S.writer.item.title=this.value"/>`:''}
+          ${!isChapter?imgStrip:''}
+          <div class="writer-editor" id="w-editor" contenteditable="true"
+            data-placeholder="${isChapter?'Write this chapter…':isQ?'Write your quote…':'Begin writing…'}"
+            style="font-family:${isQ?"'Cormorant Garamond',serif":"'Lora',serif"};font-style:${isQ?'italic':'normal'}"
+            oninput="writerUpdate()">${chContent}</div>
+          ${isQ&&!isChapter?`<input class="writer-title" id="w-author" value="${esc(item.author||'')}" placeholder="— Author (optional)" style="font-size:16px;margin-top:16px;font-style:italic;opacity:.7" oninput="S.writer.item.author=this.value"/>`:''}
+        </div>
+      </div>
+      <div class="writer-foot">
+        <span style="font-size:11px;color:var(--text4)">${fmtDate(item.date)}</span>
+        <div class="writer-goal-bar"><div class="writer-goal-fill" id="w-goal" style="width:${pct}%;background:${col}"></div></div>
+        <button class="writer-save-btn" style="background:${col};color:#fff" onclick="saveWriter();showToast('Saved')">Save</button>
+      </div>
+    </div>`;
+
+  // Wire the hidden file input for writer image uploads
+  const fi=document.getElementById('global-file-input');
+  fi._writerMode=true;
+
+  setTimeout(()=>{
+    const ed=document.getElementById('w-editor');
+    if(ed){ed.focus();placeCursorAtEnd(ed);}
+  },80);
+}
+
+function placeCursorAtEnd(el){
+  const range=document.createRange(),sel=window.getSelection();
+  range.selectNodeContents(el);range.collapse(false);
+  sel.removeAllRanges();sel.addRange(range);
+}
+
+function writerUpdate(){
+  const ed=document.getElementById('w-editor');
+  if(!ed)return;
+  const count=wc(ed.innerHTML);
+  const wcEl=document.getElementById('w-wc');if(wcEl)wcEl.textContent=count+' words';
+  const goal=S.data.goal?.daily||500;
+  const pct=Math.min(100,Math.round(count/goal*100));
+  const fill=document.getElementById('w-goal');if(fill)fill.style.width=pct+'%';
+}
+
+function saveWriter(){
+  const m=S.writer;if(!m||!m.item)return;
+  const ed=document.getElementById('w-editor');if(!ed)return;
+  const content=ed.innerHTML;
+  const isChapter=m.chapterIdx!==null&&m.item.chapters;
+  if(isChapter){
+    m.item.chapters[m.chapterIdx].content=content;
+    m.item.updatedAt=new Date().toISOString();
+  } else {
+    const titleEl=document.getElementById('w-title');
+    if(titleEl)m.item.title=titleEl.value.trim();
+    const authorEl=document.getElementById('w-author');
+    if(authorEl)m.item.author=authorEl.value.trim();
+    m.item.content=content;
+    m.item.updatedAt=new Date().toISOString();
+  }
+  const list=S.data[S.section];
+  const idx=list.findIndex(i=>i.id===m.item.id);
+  if(idx>=0)list[idx]=m.item;
+  else if(m.item.title||m.item.content)list.unshift(m.item);
+  scheduleSave();
+}
+
+function closeWriter(){
+  saveWriter();
+  document.getElementById('writer-root').innerHTML='';
+  document.getElementById('app').style.display='';
+  S.writer=null;
+  renderGrid();
+}
+
+/* ── CHAPTERS ── */
+function rChapters(item,col){
+  const chapters=item.chapters||[];
+  const rows=chapters.map((ch,i)=>`
+    <div class="chapter-item" onclick="openWriter(getItem('${item.id}'),${i})">
+      <span class="chapter-num">${i+1}</span>
+      <span class="chapter-ttl">${esc(ch.title)||'Untitled chapter'}</span>
+      <span class="chapter-wc">${wc(ch.content)} w</span>
+      <div class="chapter-acts" onclick="event.stopPropagation()">
+        <button class="chapter-btn" onclick="renameChapter('${item.id}',${i})">✎</button>
+        <button class="chapter-btn" style="color:var(--red)" onclick="deleteChapter('${item.id}',${i})">✕</button>
+      </div>
+    </div>`).join('');
+  return `<div class="chapters-list">${rows}</div>
+    <button class="add-chapter-btn" onclick="addChapter('${item.id}')">+ Add chapter</button>`;
+}
+
+function addChapter(itemId){
+  const item=getItem(itemId);if(!item)return;
+  if(!item.chapters)item.chapters=[];
+  const num=item.chapters.length+1;
+  item.chapters.push({id:genId(),title:`Chapter ${num}`,content:'',date:new Date().toISOString()});
+  scheduleSave();
+  openEdit(item);
+}
+
+function renameChapter(itemId,idx){
+  const item=getItem(itemId);if(!item||!item.chapters)return;
+  const name=prompt('Chapter title:',item.chapters[idx].title);
+  if(name!==null){item.chapters[idx].title=name;scheduleSave();openEdit(item);}
+}
+
+function deleteChapter(itemId,idx){
+  const item=getItem(itemId);if(!item||!item.chapters)return;
+  if(!confirm('Delete this chapter?'))return;
+  item.chapters.splice(idx,1);scheduleSave();openEdit(item);
+}
+
+/* ── EXPORT PDF ── */
+function exportPDF(item){
+  const sec=S.section,col=COLORS[sec];
+  const chapters=item.chapters||[];
+  const bodyContent=chapters.length?
+    chapters.map((ch,i)=>`<h2 style="font-family:'Cormorant Garamond',serif;font-size:22px;margin:32px 0 14px;page-break-before:${i>0?'always':'auto'}">${esc(ch.title)}</h2>${ch.content}`).join('')
+    :(item.content||'');
+  const imgs=item.images||[];
+  const coverImg=imgs[0]?`<img src="${imgs[0].src}" style="width:100%;max-height:300px;object-fit:cover;border-radius:6px;margin-bottom:24px"/>`:''
+  const tags=(item.tags||[]).map(t=>`<span style="background:${col}22;color:${col};padding:2px 8px;border-radius:10px;font-size:12px;margin-right:4px">${esc(t)}</span>`).join('');
+  const html=`<!DOCTYPE html><html><head><meta charset="UTF-8"/>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+    <style>body{font-family:'Lora',Georgia,serif;max-width:700px;margin:40px auto;padding:0 24px;color:#111;line-height:1.9}
+    h1{font-family:'Cormorant Garamond',serif;font-size:36px;font-style:italic;font-weight:600;margin-bottom:8px}
+    h2{font-family:'Cormorant Garamond',serif;font-size:24px;font-style:italic;font-weight:600}
+    p{margin-bottom:14px}blockquote{border-left:3px solid #ccc;padding-left:16px;font-style:italic;color:#555;margin:16px 0}
+    @media print{body{margin:0;padding:24px}}</style>
+    <title>${esc(item.title||'Untitled')}</title></head><body>
+    ${coverImg}
+    <h1>${esc(item.title||'Untitled')}</h1>
+    <p style="color:#888;font-size:13px;margin-bottom:${tags?'8px':'20px'}">${fmtDate(item.date)} · ${wc(item.content||'')} words · ${readTime(item.content||'')} min read</p>
+    ${tags?`<p style="margin-bottom:20px">${tags}</p>`:''}
+    <div>${bodyContent}</div>
+    ${item.author?`<p style="color:#888;font-style:italic;margin-top:32px;border-top:1px solid #eee;padding-top:16px">— ${esc(item.author)}</p>`:''}
+    </body></html>`;
+  const w=window.open('','_blank');
+  if(w){w.document.write(html);w.document.close();setTimeout(()=>w.print(),800);}
+}
+
+/* ── IMAGE UPLOADER ── */
+// FIX: renders only the image section, not the whole modal
+function rImgUploader(imgs,col){
+  const thumbs=imgs.map((img,i)=>`
+    <div class="img-th"><div class="img-wr">
+      <img src="${esc(img.src)}" loading="lazy" alt=""/>
+      ${i===0?`<div class="img-badge" style="background:${col}ee">COVER</div>`:''}
+      <button class="img-rm" onclick="removeImg('${img.id}')">×</button>
+    </div>
+    <input class="img-cap" value="${esc(img.caption)}" placeholder="Caption…" onchange="updateCap('${img.id}',this.value)"/></div>`).join('');
+  return `<div class="drop-zone" id="drop-zone" onclick="triggerFileInput()"
+    ondragover="event.preventDefault();this.classList.add('over')"
+    ondragleave="this.classList.remove('over')"
+    ondrop="event.preventDefault();this.classList.remove('over');addImages(event.dataTransfer.files)">
+    <div class="drop-ico" style="color:${col}88">⊕</div>
+    <div class="drop-lbl">Tap to add images</div><div class="drop-sub">or drag & drop</div>
+  </div>
+  <div id="img-grid-area">${imgs.length?`<div class="img-grid-big">${thumbs}</div>`:''}</div>`;
+}
+
+// FIX: updates only the image grid, not the whole modal — preserves text content
+function refreshImageArea(){
+  const m=S.modal;if(!m)return;
+  const col=COLORS[S.section];
+  const imgs=m.images;
+  const area=document.getElementById('img-grid-area');
+  if(!area)return;
+  const thumbs=imgs.map((img,i)=>`
+    <div class="img-th"><div class="img-wr">
+      <img src="${esc(img.src)}" loading="lazy" alt=""/>
+      ${i===0?`<div class="img-badge" style="background:${col}ee">COVER</div>`:''}
+      <button class="img-rm" onclick="removeImg('${img.id}')">×</button>
+    </div>
+    <input class="img-cap" value="${esc(img.caption)}" placeholder="Caption…" onchange="updateCap('${img.id}',this.value)"/></div>`).join('');
+  area.innerHTML=imgs.length?`<div class="img-grid-big">${thumbs}</div>`:'';
+  // update tab badge
+  const tabImg=document.getElementById('img-tab-btn');
+  if(tabImg){
+    tabImg.querySelector('.tab-img-cnt').textContent=imgs.length?imgs.length:'';
+  }
+}
+
+function addImages(files){
+  if(!S.modal)return;
+  const promises=Array.from(files).filter(f=>f.type.startsWith('image/')).map(f=>new Promise(resolve=>{
+    const r=new FileReader();
+    r.onload=e=>{S.modal.images.push({id:genId(),src:e.target.result,name:f.name,caption:''});resolve();};
+    r.readAsDataURL(f);
+  }));
+  Promise.all(promises).then(()=>{
+    // Only refresh image area, not the whole modal
+    if(S.modal.tab==='images'){refreshImageArea();}
+    else{renderModal();}// switch to images tab on first add
+  });
+}
+
+function removeImg(id){
+  if(!S.modal)return;
+  S.modal.images=S.modal.images.filter(i=>i.id!==id);
+  refreshImageArea();
+}
+function updateCap(id,v){const i=S.modal?.images.find(x=>x.id===id);if(i)i.caption=v;}
+
+/* ── MODAL STATE PRESERVATION ── */
+// Saves contenteditable + inputs into S.modal before any re-render
+function snapshotModalState(){
+  if(!S.modal)return;
+  const fc=document.getElementById('fc');
+  if(fc)S.modal.content=fc.innerHTML;
+  const ft=document.getElementById('ft');
+  if(ft)S.modal.title=ft.value;
+  const fa=document.getElementById('fa');
+  if(fa)S.modal.author=fa.value;
+}
+
+/* ── MODAL (editor sheet) ── */
+function openNew(){
+  S.modal={item:null,title:'',content:'',author:'',images:[],tags:[],chapters:[],tab:'write'};
+  renderModal();
+}
+function openNewWriter(){
+  const item={id:genId(),title:'',content:'',author:'',images:[],tags:[],chapters:[],date:new Date().toISOString(),updatedAt:new Date().toISOString()};
+  openWriter(item);
+}
+function openEdit(item){
+  S.modal={item,title:item.title||'',content:item.content||'',author:item.author||'',
+    images:JSON.parse(JSON.stringify(item.images||[])),
+    tags:[...(item.tags||[])],chapters:JSON.parse(JSON.stringify(item.chapters||[])),tab:'write'};
+  renderModal();
+}
+function closeModal(){S.modal=null;document.getElementById('modal-root').innerHTML='';}
+
+function setTab(t){
+  snapshotModalState();// preserve content before re-render
+  S.modal.tab=t;
+  renderModal();
+}
+
+function saveItem(){
+  snapshotModalState();
+  const m=S.modal;
+  const plainText=(m.content||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
+  if(!plainText&&!m.title.trim())return;
+  const it={
+    id:m.item?.id||genId(),title:m.title.trim(),content:m.content,
+    author:m.author.trim(),images:m.images,tags:m.tags,chapters:m.chapters,
+    date:m.item?.date||new Date().toISOString(),updatedAt:new Date().toISOString()
+  };
+  const list=S.data[S.section];const idx=list.findIndex(i=>i.id===it.id);
+  if(idx>=0)list[idx]=it;else list.unshift(it);
+  closeModal();scheduleSave();renderGrid();
+  showToast(it.title?`"${it.title.slice(0,20)}" saved`:'Saved');
+}
+
+function renderModal(){
+  const m=S.modal;if(!m)return;
+  const sec=S.section,col=COLORS[sec],isQ=sec==='Quotes',isStory=sec==='Stories';
+  const allTags=[...new Set([...TAGS_PRESET,...(S.data.tags||[])])];
+
+  const tagBtns=allTags.map(t=>{
+    const active=m.tags.includes(t);
+    return `<button class="tag-pill${active?' active':''}" style="${active?`background:${col};border-color:${col};color:#fff`:''}" 
+      onclick="toggleModalTag('${esc(t)}')">${esc(t)}</button>`;
+  }).join('');
+
+  const writeTab=`
+    ${!isQ?`<input class="f-title" id="ft" value="${esc(m.title)}"
+      placeholder="${sec==='Stories'?'Story title…':sec==='Articles'?'Article title…':'Title…'}"
+      oninput="S.modal.title=this.value"/>`:''}
+    <div style="display:flex;gap:4px;flex-wrap:wrap;padding:8px 0 6px;border-bottom:1px solid var(--border)">
+      <button class="rt-btn" title="Bold" onclick="execCmd('bold')"><b>B</b></button>
+      <button class="rt-btn" title="Italic" onclick="execCmd('italic')"><i>I</i></button>
+      <button class="rt-btn" title="Underline" onclick="execCmd('underline')"><u>U</u></button>
+      <span class="rt-sep"></span>
+      <button class="rt-btn" onclick="execCmd('formatBlock','h1')">H1</button>
+      <button class="rt-btn" onclick="execCmd('formatBlock','h2')">H2</button>
+      <button class="rt-btn" onclick="execCmd('formatBlock','h3')">H3</button>
+      <button class="rt-btn" onclick="execCmd('formatBlock','p')">¶</button>
+      <span class="rt-sep"></span>
+      <button class="rt-btn" onclick="insertBlockquote()">❝</button>
+      <button class="rt-btn" onclick="insertHR()">—</button>
+      <button class="rt-btn" onclick="execCmd('insertUnorderedList')">•</button>
+      <button class="rt-btn" onclick="execCmd('insertOrderedList')">1.</button>
+    </div>
+    <div>
+      <div class="f-content" id="fc" contenteditable="true"
+        style="font-family:${isQ?"'Cormorant Garamond',serif":"'Lora',serif"};font-size:${isQ?'19px':'15px'};font-style:${isQ?'italic':'normal'};line-height:1.9;min-height:160px;outline:none"
+        data-placeholder="${isQ?'Write your quote…':sec==='Stories'?'Begin your story…':sec==='Articles'?'Write your article…':'Your note…'}"
+        oninput="S.modal.content=this.innerHTML;const w=document.getElementById('wclive');if(w)w.textContent=wc(this.innerHTML)+' words'"
+      >${m.content}</div>
+      <div class="wc-bar"><span class="wc-live" id="wclive">${wc(m.content)} words</span></div>
+    </div>
+    ${isQ?`<input class="f-author" id="fa" value="${esc(m.author)}" placeholder="— Author (optional)" oninput="S.modal.author=this.value"/>`:''}
+    <div>
+      <div style="font-size:11px;color:var(--text4);letter-spacing:1px;margin-bottom:8px">TAGS</div>
+      <div class="tags-row">${tagBtns}</div>
+    </div>`;
+
+  const imagesTab=rImgUploader(m.images,col);
+
+  const chaptersTab=isStory?`
+    <div style="font-size:12px;color:var(--text3);margin-bottom:4px">Organise your story into chapters. Each opens in the full writing mode.</div>
+    ${rChapters({...m.item||{id:'__new__'},chapters:m.chapters,title:m.title},col)}`:
+    `<div style="color:var(--text3);font-size:13px;font-style:italic">Chapters are only available for Stories.</div>`;
+
+  const tabs=['write','images',...(isStory?['chapters']:[])];
+  const imgCnt=m.images.length;
+
+  document.getElementById('modal-root').innerHTML=`
+    <div class="overlay" onclick="if(event.target===this)closeModal()">
+      <div class="sheet" style="border-top:2px solid ${col}55;box-shadow:0 -8px 40px ${col}18">
+        <div class="sheet-handle"></div>
+        <div class="sheet-head">
+          <span class="sheet-lbl" style="color:${col}">${ICONS[sec]} &nbsp;${m.item?'Edit':'New'} ${sec.slice(0,-1)}</span>
+          <button class="sheet-close" onclick="closeModal()">×</button>
+        </div>
+        <div class="sheet-tabs">
+          ${tabs.map(t=>`<button class="sheet-tab" id="${t==='images'?'img-tab-btn':''}" style="color:${m.tab===t?col:'var(--text3)'};border-bottom-color:${m.tab===t?col:'transparent'}" onclick="setTab('${t}')">
+            ${t==='write'?'✎ Write':t==='images'?`🖼 Images<span class="tab-cnt tab-img-cnt" style="${imgCnt?`background:${col}33;color:${col}`:'display:none'}">${imgCnt||''}</span>`:'📑 Chapters'+(m.chapters.length?`<span class="tab-cnt" style="background:${col}33;color:${col}">${m.chapters.length}</span>`:'')}
+          </button>`).join('')}
+        </div>
+        <div class="sheet-body">
+          ${m.tab==='write'?writeTab:m.tab==='images'?imagesTab:chaptersTab}
+        </div>
+        <div class="sheet-foot">
+          <div style="display:flex;gap:8px">
+            <button class="r-btn" onclick="${m.item?`closeModal();openWriter(getItem('${m.item.id}'))`:`openWriterFromModal()`}">✎ Full screen</button>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button style="background:none;border:none;color:var(--text3);font-size:12px;cursor:pointer;padding:6px 10px;border-radius:var(--radius)" onclick="closeModal()">Cancel</button>
+            <button style="background:${col};border:none;color:#fff;padding:9px 22px;cursor:pointer;font-size:13px;letter-spacing:.5px;border-radius:var(--radius);font-family:'Lora',serif;font-weight:600" onclick="saveItem()">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  const fc=document.getElementById('fc');
+  if(fc){
+    if(!fc.innerHTML.trim())fc.innerHTML='';
+  }
+}
+
+// Opens full-screen writer from a new (unsaved) modal — carries all modal state including images
+function openWriterFromModal(){
+  snapshotModalState();
+  const m=S.modal;
+  const item={
+    id:m.item?.id||genId(),
+    title:m.title||'',content:m.content||'',author:m.author||'',
+    images:JSON.parse(JSON.stringify(m.images||[])),
+    tags:m.tags,chapters:m.chapters,
+    date:m.item?.date||new Date().toISOString(),updatedAt:new Date().toISOString()
+  };
+  // If editing existing, preserve it in the data so writer can find it by id
+  if(m.item){
+    const list=S.data[S.section];
+    const idx=list.findIndex(i=>i.id===item.id);
+    if(idx>=0)list[idx]=item;
+  }
+  closeModal();
+  openWriter(item);
+}
+
+function toggleModalTag(t){
+  if(!S.modal)return;
+  snapshotModalState();
+  const idx=S.modal.tags.indexOf(t);
+  if(idx>=0)S.modal.tags.splice(idx,1);else S.modal.tags.push(t);
+  renderModal();
+}
+
+/* ── READ VIEW ── */
+function openRead(item){S.reading=item;renderRead();}
+function closeRead(){S.reading=null;document.getElementById('modal-root').innerHTML='';}
+
+function renderRead(){
+  const item=S.reading;if(!item)return;
+  const sec=S.section,col=COLORS[sec],isQ=sec==='Quotes',imgs=item.images||[];
+  const tags=(item.tags||[]).map(t=>`<span style="background:${col}18;color:${col};padding:2px 8px;border-radius:10px;font-size:11px;margin-right:4px">${esc(t)}</span>`).join('');
+  const chapters=item.chapters||[];
+  const extra=imgs.slice(1).map(img=>`<div><img src="${esc(img.src)}" loading="lazy" alt=""/>${img.caption?`<div class="r-caption">${esc(img.caption)}</div>`:''}</div>`).join('');
+
+  const bodyHTML=chapters.length?
+    chapters.map((ch,i)=>`<h2 style="font-family:'Cormorant Garamond',serif;font-size:20px;font-style:italic;color:var(--text);margin:${i>0?'32px':'0'} 0 10px">${esc(ch.title)}</h2><div class="r-text">${ch.content||''}</div>`).join(''):
+    `<div class="r-text" style="font-family:${isQ?"'Cormorant Garamond',serif":"'Lora',serif"};font-size:${isQ?'20px':'15px'};font-style:${isQ?'italic':'normal'}">${isQ?`<span style="color:${col};font-size:26px;line-height:0;vertical-align:-7px;margin-right:3px">❝</span>`:''
+    }${item.content||''}</div>`;
+
+  document.getElementById('modal-root').innerHTML=`
+    <div class="overlay" onclick="if(event.target===this)closeRead()">
+      <div class="r-sheet" style="border-top:2px solid ${col}44">
+        <div class="r-head">
+          <span class="r-lbl" style="color:${col}">${ICONS[sec]} &nbsp;${sec.slice(0,-1)}</span>
+          <div class="r-acts">
+            <button class="r-btn" onclick="exportPDF(getItem('${item.id}'))">↓ PDF</button>
+            <button class="r-btn" onclick="closeRead();openWriter(getItem('${item.id}'))">✎ Write</button>
+            <button class="r-btn" onclick="closeRead();openEdit(getItem('${item.id}'))">Edit</button>
+            <button class="r-close" onclick="closeRead()">×</button>
+          </div>
+        </div>
+        <div class="r-body">
+          ${item.title&&!isQ?`<h2 class="r-title">${esc(item.title)}</h2>`:''}
+          ${tags?`<div style="margin-bottom:14px">${tags}</div>`:''}
+          ${imgs[0]?`<div class="r-hero"><img src="${esc(imgs[0].src)}" loading="lazy" alt=""/>${imgs[0].caption?`<div class="r-caption">${esc(imgs[0].caption)}</div>`:''}</div>`:''}
+          ${bodyHTML}
+          ${item.author?`<div class="r-author">— ${esc(item.author)}</div>`:''}
+          ${imgs.length>1?`<div style="height:1px;background:var(--border);margin:20px 0 14px"></div><div class="r-imgrow">${extra}</div>`:''}
+        </div>
+        <div class="r-foot">
+          <span class="r-meta">${fmtDate(item.date)} · ${wc(item.content||'')} words · ${readTime(item.content||'')} min read</span>
+          <span class="r-meta">${item.updatedAt&&item.updatedAt!==item.date?'edited':''}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+/* ── GOAL MODAL ── */
+function openGoal(){
+  const col=COLORS[S.section];
+  document.getElementById('modal-root').innerHTML=`
+    <div class="overlay" onclick="if(event.target===this)closeGoalModal()">
+      <div class="goal-modal">
+        <h3>Daily Word Goal</h3>
+        <input class="goal-inp" id="goal-inp" type="number" min="50" max="10000" value="${S.data.goal?.daily||500}" placeholder="e.g. 500"/>
+        <div class="goal-presets">
+          ${[100,250,500,750,1000,1500,2000].map(n=>`<button class="goal-preset" onclick="document.getElementById('goal-inp').value=${n}">${n}</button>`).join('')}
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button style="background:none;border:none;color:var(--text3);font-size:13px;cursor:pointer;padding:8px 12px" onclick="closeGoalModal()">Cancel</button>
+          <button style="background:${col};color:#fff;border:none;padding:9px 20px;border-radius:var(--radius);cursor:pointer;font-size:13px;font-family:'Lora',serif;font-weight:600" onclick="saveGoal()">Set goal</button>
+        </div>
+      </div>
+    </div>`;
+}
+function closeGoalModal(){document.getElementById('modal-root').innerHTML='';}
+function saveGoal(){
+  const v=parseInt(document.getElementById('goal-inp')?.value)||500;
+  if(!S.data.goal)S.data.goal={};
+  S.data.goal.daily=Math.max(50,v);
+  scheduleSave();closeGoalModal();render();
+  showToast(`Goal set to ${S.data.goal.daily} words`);
+}
+
+/* ── GRID RENDER ── */
+function renderGrid(){
+  const sec=S.section,col=COLORS[sec],d=S.data;
+  const items=d[sec];
+  const srch=S.search.toLowerCase();
+  const ft=S.filterTag;
+  let filtered=items;
+  if(srch)filtered=filtered.filter(it=>(it.title||'').toLowerCase().includes(srch)||(it.content||'').toLowerCase().includes(srch)||(it.author||'').toLowerCase().includes(srch));
+  if(ft)filtered=filtered.filter(it=>(it.tags||[]).includes(ft));
+
+  const grid=document.getElementById('card-grid');if(!grid)return;
+  if(!filtered.length){
+    grid.innerHTML=`<div class="empty">
+      <div class="empty-ico">${ICONS[sec]}</div>
+      <div class="empty-ttl">${srch||ft?'Nothing found.':`No ${sec.toLowerCase()} yet.`}</div>
+      ${!srch&&!ft?`<div class="empty-sub">${HINTS[sec]}</div>
+      <button class="empty-btn" style="background:${col};color:#fff;border:none" onclick="openNew()">+ Write your first ${sec.slice(0,-1).toLowerCase()}</button>`:''}
+    </div>`;return;
+  }
+
+  grid.innerHTML=filtered.map((item,idx)=>{
+    const isQ=sec==='Quotes',imgs=item.images||[],cv=imgs[0];
+    const tags=(item.tags||[]).map(t=>`<span class="card-tag" style="background:${col}">${esc(t)}</span>`).join('');
+    const chapters=item.chapters||[];
+    const coverIcon=cv&&!isQ?`<div class="card-cover"><img src="${esc(cv.src)}" loading="lazy" alt=""/>${imgs.length>1?`<span class="card-more">+${imgs.length-1}</span>`:''}</div>`:'';
+    const bclass=isQ?'qt':(cv&&!isQ?'cv':'');
+    const textBody=isQ?`
+      ${cv?`<div style="float:right;margin:0 0 6px 10px"><img src="${esc(cv.src)}" style="width:44px;height:44px;object-fit:cover;border-radius:4px;opacity:.8"/></div>`:''}
+      <div class="card-qtxt">❝ ${esc(item.content.replace(/<[^>]+>/g,''))}</div>
+      ${item.author?`<div class="card-qauth">— ${esc(item.author)}</div>`:''}`:`
+      <div style="flex:1;min-width:0">
+        ${item.title?`<div class="card-ttl">${esc(item.title)}</div>`:''}
+        ${chapters.length?`<div style="font-size:11px;color:var(--text4);margin-bottom:4px">${chapters.length} chapter${chapters.length>1?'s':''}</div>`:''}
+        <div class="card-exc">${esc((item.content||'').replace(/<[^>]+>/g,' ').trim())}</div>
+      </div>`;
+    return `<div class="card" style="animation-delay:${idx*.04}s" data-id="${item.id}" onclick="openRead(getItem('${item.id}'))">
+      <div class="card-bar" style="background:${col}"></div>
+      <div class="card-body ${bclass}" style="flex-wrap:wrap">
+        ${coverIcon}
+        ${textBody}
+        ${tags?`<div class="card-tags" style="flex-basis:100%;margin-top:6px">${tags}</div>`:''}
+        <div class="card-foot" style="flex-basis:100%">
+          <span class="card-date">${fmtDate(item.date)}</span>
+          <div class="card-acts" onclick="event.stopPropagation()">
+            <button class="card-btn" data-edit="${item.id}">Edit</button>
+            <button class="card-btn" data-del="${item.id}">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  bindCardBtns();
+}
+
+function bindCardBtns(){
+  const col=COLORS[S.section];
+  document.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.onmouseover=()=>btn.style.color=col;btn.onmouseout=()=>btn.style.color='';
+    btn.onclick=e=>{e.stopPropagation();openEdit(getItem(btn.dataset.edit));};
+  });
+  const ds={};
+  document.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onmouseover=()=>{if(!ds[btn.dataset.del])btn.style.color='var(--red)';};
+    btn.onmouseout=()=>{if(!ds[btn.dataset.del])btn.style.color='';};
+    btn.onclick=e=>{
+      e.stopPropagation();const id=btn.dataset.del;
+      if(ds[id]){deleteItem(id);}
+      else{ds[id]=true;btn.textContent='Confirm?';btn.style.color='var(--red)';
+        setTimeout(()=>{ds[id]=false;if(btn.isConnected){btn.textContent='Delete';btn.style.color='';}},2500);}
+    };
+  });
+}
+
+function deleteItem(id){
+  S.data[S.section]=S.data[S.section].filter(i=>i.id!==id);
+  scheduleSave();renderGrid();showToast('Deleted');
+}
+
+/* ── FULL RENDER ── */
+function render(){
+  const sec=S.section,col=COLORS[sec],d=S.data;
+  const items=d[sec];
+  const totalW=items.reduce((a,i)=>a+wc(i.content||''),0);
+  const totalAll=SECTIONS.reduce((a,s)=>a+(S.data[s]?.length||0),0);
+
+  const navHTML=SECTIONS.map(s=>{
+    const c=COLORS[s],active=s===sec,cnt=d[s].length;
+    return `<button class="nav-btn" style="background:${active?c+'18':'transparent'};border-color:${active?c+'55':'var(--border)'};color:${active?c:'var(--text3)'}" onclick="setSection('${s}')">
+      ${ICONS[s]} ${s}${cnt?`<span class="nbadge" style="background:${c}22;color:${c}">${cnt}</span>`:''}
+    </button>`;
+  }).join('');
+
+  const bnavHTML=SECTIONS.map(s=>{
+    const c=COLORS[s],active=s===sec,cnt=d[s].length;
+    return `<button class="bnav-btn" style="color:${active?c:'var(--text3)'}" onclick="setSection('${s}')">
+      <span class="bnav-ico">${ICONS[s]}</span>
+      <span class="bnav-lbl">${s}${cnt?` (${cnt})`:''}</span>
+    </button>`;
+  }).join('');
+
+  const usedTags=[...new Set(items.flatMap(i=>i.tags||[]))];
+  const tagFilter=usedTags.length?`<div class="tags-row" style="margin-bottom:12px">
+    <button class="tag-pill${!S.filterTag?' active':''}" style="${!S.filterTag?`background:${col};border-color:${col};color:#fff`:''}" onclick="S.filterTag='';renderGrid()">All</button>
+    ${usedTags.map(t=>`<button class="tag-pill${S.filterTag===t?' active':''}" style="${S.filterTag===t?`background:${col};border-color:${col};color:#fff`:''}" onclick="S.filterTag='${esc(t)}';renderGrid()">${esc(t)}</button>`).join('')}
+  </div>`:'';
+
+
+  document.getElementById('app').innerHTML=`
+    <div style="min-height:100vh;background:var(--bg)">
+      <div class="wrap">
+        <header class="hdr">
+          <div class="hdr-eye">Your Writing Space</div>
+          <h1 class="hdr-h1">The Writer's Desk</h1>
+          <div class="hdr-div"><div class="hdr-line"></div><span class="hdr-orn">✦</span><div class="hdr-line"></div></div>
+        </header>
+
+
+        <div class="nav-wrap"><nav class="nav">${navHTML}</nav></div>
+
+        <div class="toolbar">
+          <div style="display:flex;align-items:baseline;gap:10px">
+            <span class="sec-ttl" style="color:${col}">${sec}</span>
+            ${items.length?`<span class="wc-lbl">${totalW.toLocaleString()} words</span>`:''}
+          </div>
+          <div class="toolbar-r">
+            ${items.length>2?`<div class="search-wrap"><span class="search-ico">⌕</span>
+              <input class="search-inp" value="${esc(S.search)}" placeholder="Search…"
+                oninput="S.search=this.value;renderGrid()"
+                onfocus="this.style.borderColor='var(--border3)'" onblur="this.style.borderColor=''"/></div>`:''}
+            <button style="background:${col};border:none;color:#fff;padding:8px 16px;cursor:pointer;font-size:13px;letter-spacing:.5px;border-radius:var(--radius);font-family:'Lora',serif;font-weight:600;transition:opacity .2s"
+              onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'"
+              onclick="openNew()">+ New ${sec.slice(0,-1)}</button>
+          </div>
+        </div>
+
+        ${tagFilter}
+        <div style="height:1px;background:linear-gradient(to right,${col}55,transparent);margin-bottom:16px"></div>
+        <div class="grid" id="card-grid"></div>
+      </div>
+    </div>
+    <button class="fab" style="background:${col};color:#fff" onclick="openNew()">+</button>
+    <button class="theme-btn" id="theme-btn" onclick="toggleTheme()">☾</button>
+    <nav class="bottom-nav">${bnavHTML}</nav>`;
+
+  renderGrid();
+  const btn=document.getElementById('theme-btn');
+  if(btn)btn.textContent=document.body.classList.contains('dark')?'☀':'☾';
+}
+
+function setSection(s){S.section=s;S.search='';S.filterTag='';render();}
+
+/* ── THEME ── */
+function toggleTheme(){
+  const d=document.body.classList.toggle('dark');
+  localStorage.setItem('writers-desk-theme',d?'dark':'light');
+  const btn=document.getElementById('theme-btn');if(btn)btn.textContent=d?'☀':'☾';
+  const bar=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if(bar)bar.content=d?'black-translucent':'default';
+}
+if(localStorage.getItem('writers-desk-theme')==='dark')document.body.classList.add('dark');
+
+render();
+</script>
+</body>
+</html>
